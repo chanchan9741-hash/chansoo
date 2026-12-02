@@ -29,8 +29,12 @@
 
 ---
 
-## Engineering Highlights
+## Key Problem-Solving Highlights (STAR Summary)
 
-- **실시간 하드웨어/소프트웨어 통합 설계:** `Smart Audio Mixer`에서 STM32H743용 Zero-Heap 정적 SRAM DSP(`155KB`)와 Win32/WASAPI HIL 시뮬레이터를 분리·연동했고, `Spot-AI Docent`에서 Edge 스피커 구간 제어와 1:N WebSocket 무음 동기화 아키텍처를 설계·구현했습니다.
-- **Zero-Dependency 런타임 지향:** `Spot-AI Docent` 백엔드(RFC 6455 WebSocket + SSE + HTTP)와 `JLPT` 로컬 동기화 서버를 외부 npm 패키지 없이 Node.js 표준 라이브러리만으로 구현해 배포·실행 마찰을 제거했습니다.
-- **실전 장애 및 제약 해결 경험:** `Chronicle AI TRPG`의 Base64 히스토리 Payload 초과 및 `Map` 직렬화 유실 문제 해결, `JLPT`의 Cloud Firestore 1MiB 문서 한도 우회를 위한 820KB 자동 청킹 알고리즘 구현 등 서비스 운영 중 발생하는 문제를 구조적으로 해결했습니다.
+| 프로젝트 | Situation (상황 · 문제) | Task (과제) | Action (행동) | Result (결과) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Spot-AI Docent**<br>(`docent_system`) | 다중 관람객 동시 접근 시 스피커 언어 충돌 및 지시어 꼬리 질문 문맥 유실·환각 위험 | 공용 스피커 + 1:N 무음 웹앱 싱크 및 문맥 연동 Strict RAG 구축 | Node.js Zero-Dep RFC 6455 WS, SVG 자동 줌 + `Auto-Sync Lock`, `lastSegmentIdx` 결합 RAG & CMS 구현 | 스모크 테스트 7항목 전량 통과, `npm install` 없는 LAN/핫스팟 실시간 1:N 연동 검증 |
+| **Smart Audio Mixer**<br>(`smart_mixer`) | MCU(`1MB` SRAM) 힙 단편화 위험 및 MCU 실행 불가 AI 스템(`HTDemucs`) 통합 필요 | Zero-Heap 온보드 DSP 경량화 & PC AI 스템·HIL 양방향 연동 | STM32 `155.055 KB` 정적 SRAM DSP(Radix-2 FFT AFS·LUFS·STFT) + PC WASAPI/HTDemucs USB VCP·UDP HIL 구현 | PC 8종 + STM32 6종 단위 테스트 슈트 및 2창 HIL 실시간 믹싱 검증 구조 완성 |
+| **JLPT MASTER**<br>(`JLPT`) | `12,600+`문항 이력 누적 시 Cloud Firestore `1 MiB` 문서 한도 초과 및 복습 단절 위험 | 무서버(GitHub Pages PWA) 환경 대용량 동기화 & 오답-복습 자동화 | `820KB` 초과 시 `240,000자` 자동 청킹(`firebase-sync.js`) + SM-2 자동 편입 + Nihonez 북마클릿·CSV/PDF 출력 | GitHub Pages 정적 PWA 실배포 및 대용량 학습 기록 멀티 디바이스 무손실 동기화 확립 |
+| **Chronicle AI TRPG**<br>(`trpg`) | `Base64` 삽화 누적에 따른 `400 Payload Too Large` 및 가변 `Map` 직렬화 누락·새로고침 중복 | LLM 컨텍스트 용량 제어 및 무상태 클라우드 영속화 | 히스토리 내 이미지 문자열 인터셉터 필터, `Object.fromEntries` 패킹, Firebase Admin 다중 초기화 구현 | 토큰 초과 장애 차단 및 Render 실서비스(`trpg-3yyp.onrender.com`) 안정 배포 |
+| **TOS Mini Shell**<br>(`Tos`) | OS 프로세스 생명주기와 스케줄링 정책별 차이를 CLI에서 직접 실험·관찰할 도구 필요 | POSIX 쉘 + I/O 포함 가상 커널 스케줄러 2계층 통합 | `user/shell/`(`fork`/`execvp`/`waitpid`) + `core/`(최대 32 PCB, `IntQueue`, `FCFS`/`RR`/`HRRN`) 모듈 구현 | `-std=c11 -Wall -Wextra -pedantic` 기반 2계층 시뮬레이터 구축 및 정책별 틱 비교 가능 |
