@@ -1,3 +1,7 @@
+<p align="right">
+  <b>🇰🇷 한국어</b> | <a href="./README.en.md">🇺🇸 English</a> | <a href="./README.ja.md">🇯🇵 日本語</a>
+</p>
+
 # 김찬수 (ChanSoo Kim) — Engineering Portfolio
 
 **임베디드/하드웨어 연동 실시간 시스템**, **Zero-Dep 백엔드 & AI 서비스**, **C11 시스템 프로그래밍**까지 직접 설계하고 구현한 프로젝트 모음입니다.
